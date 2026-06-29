@@ -4,11 +4,13 @@ import sys
 from dotenv import load_dotenv  # type: ignore
 
 from src.agent.loop import run_agent
+from src.utils.logger import setup_logging
 
 
 def main():
     """CLI entry point for the banking assistant agent."""
     load_dotenv()
+    setup_logging()
 
     api_key = os.getenv("ANTHROPIC_API_KEY")
     if not api_key:

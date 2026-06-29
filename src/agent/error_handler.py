@@ -1,5 +1,8 @@
+import logging
 import time
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 
 def make_error(
@@ -69,8 +72,15 @@ def retry_with_backoff(func, *args, max_retries: int = 2, **kwargs) -> Any:
             return result
 
         if not result.get("isRetryable") or attempt >= max_retries:
+            if attempt > 0:
+                logger.error("Max retries reached — returning error")
             return result
 
-        time.sleep(2 ** attempt)
+        sleep_time = 2 ** attempt
+        logger.warning(
+            f"Retrying (attempt {attempt + 1}/{max_retries}) "
+            f"after transient error — sleeping {sleep_time}s"
+        )
+        time.sleep(sleep_time)
 
     return result
